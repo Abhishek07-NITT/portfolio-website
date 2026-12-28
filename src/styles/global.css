@@ -784,11 +784,65 @@ body {
   color: var(--ink-muted);
 }
 
+.gh-layout-with-years {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 1rem;
+  align-items: start;
+}
+
 .gh-board {
   padding: 1.35rem;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
   background: var(--surface);
+  min-width: 0;
+}
+
+.gh-years-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.gh-year-btn {
+  width: 100%;
+  padding: 0.48rem 0.75rem;
+  min-block-size: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.gh-year-btn:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.gh-year-btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .gh-layout-with-years {
+    grid-template-columns: 1fr;
+  }
+  .gh-years-rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .gh-year-btn {
+    width: auto;
+    text-align: center;
+  }
 }
 
 .gh-scroll-wrap {

@@ -6,7 +6,7 @@ export const PROFILE = {
   email: 'abhishekgowtam102007@gmail.com',
   githubUrl: 'https://github.com/Abhishek07-NITT',
   linkedinUrl: 'https://www.linkedin.com/in/abhishek-s-nitt/',
-  bio: 'Undergraduate studying Instrumentation & Control Engineering at NIT Trichy. I build web applications, campus tooling for technical fests, and backend networking utilities in Go and TypeScript.',
+  bio: 'Undergraduate studying Instrumentation & Control Engineering at NIT Trichy. Focused on Backend systems, AI, and DevOps.',
   links: [
     {
       id: 'github',
@@ -20,30 +20,6 @@ export const PROFILE = {
       handle: 'linkedin.com/in/abhishek-s-nitt',
       url: 'https://www.linkedin.com/in/abhishek-s-nitt/',
     },
-    {
-      id: 'email',
-      label: 'Email',
-      handle: 'abhishekgowtam102007@gmail.com',
-      url: 'mailto:abhishekgowtam102007@gmail.com',
-    },
-    {
-      id: 'transfinitte',
-      label: "Transfinitte '26",
-      handle: 'transfinitte26-sable.vercel.app',
-      url: 'https://transfinitte26-sable.vercel.app',
-    },
-    {
-      id: 'scanner',
-      label: 'AttendanceScanner',
-      handle: 'attendance-scanner-sandy.vercel.app',
-      url: 'https://attendance-scanner-sandy.vercel.app',
-    },
-    {
-      id: 'gallery',
-      label: 'Transfinitte Gallery',
-      handle: 'transfinitte-gallery.vercel.app',
-      url: 'https://transfinitte-gallery.vercel.app',
-    },
   ],
   projects: [
     {
@@ -54,9 +30,9 @@ export const PROFILE = {
       liveUrl: 'https://transfinitte26-sable.vercel.app',
       repoUrl: 'https://github.com/Abhishek07-NITT/transfinitte26',
       summary:
-        "Web platform for NIT Trichy's flagship hackathon with event timelines, problem tracks, and fast mobile loading.",
+        "Official website for NIT Trichy's flagship annual hackathon with event schedules, problem tracks, and fast mobile delivery.",
       architecture:
-        'Built responsive section layouts and asset pipelines deployed on Vercel to stay fast across mobile campus networks during peak registrations.',
+        'Built responsive sections and edge-cached assets deployed on Vercel to stay fast under peak student registration traffic.',
       highlights: [
         'Live deployment at transfinitte26-sable.vercel.app',
         'Structured schedule, problem statements, and sponsor views',
@@ -74,7 +50,7 @@ export const PROFILE = {
       summary:
         'Browser-based QR attendance scanner built to speed up check-ins at workshops and campus technical events.',
       architecture:
-        'Uses direct in-browser camera streaming with debounced scan deduplication and clear confirmation states so volunteers need zero app installs.',
+        'Direct in-browser camera streaming with debounced scan deduplication and instant visual confirmation so volunteers need zero app installs.',
       highlights: [
         'Sub-second camera QR scanning in mobile browsers',
         'Cooldown deduplication prevents accidental double entries',
@@ -83,73 +59,22 @@ export const PROFILE = {
       stack: ['JavaScript', 'Web Camera API', 'QR Decoding', 'Vercel'],
     },
     {
-      id: 'ip-hash-lb',
-      title: 'Go IP-Hash Load Balancer',
+      id: 'dmusic-delta-task3',
+      title: 'dMusic',
       year: '2026',
-      language: 'Go',
+      language: 'Python · DevOps',
       liveUrl: null,
-      repoUrl: 'https://github.com/Abhishek07-NITT',
+      repoUrl: 'https://github.com/Abhishek07-NITT/Delta_SysAd_Task3',
       summary:
-        'HTTP reverse-proxy load balancer in pure Go using FNV-1a client IP hashing for sticky backend routing.',
+        'Terminal-based music player and end-to-end deployment pipeline built for Delta Force SysAd Task 3.',
       architecture:
-        'Resolves client IPs from X-Forwarded-For, X-Real-IP, or RemoteAddr, hashes via 32-bit FNV-1a, and proxies requests using net/http/httputil.ReverseProxy.',
+        'Split into a lightweight CLI audio player (Task 3A) and containerized server deployment setup (Task 3B) with reverse proxying and automated service management.',
       highlights: [
-        'Zero external dependencies—built purely on Go 1.22+ stdlib',
-        'Deterministic client-to-backend affinity without shared state',
-        'Configurable listen address and backend pool via CLI flags',
+        'Terminal-based music player engineered for fast keyboard-driven playback',
+        'Full production deployment workflow for Delta Force SysAd Task 3',
+        'Containerized backend & automated infrastructure configuration',
       ],
-      stack: ['Go', 'httputil.ReverseProxy', 'FNV-1a', 'Networking'],
-    },
-    {
-      id: 'transfinitte-gallery',
-      title: 'Transfinitte Gallery',
-      year: '2026',
-      language: 'JavaScript',
-      liveUrl: 'https://transfinitte-gallery.vercel.app',
-      repoUrl: 'https://github.com/Abhishek07-NITT/transfinitte-gallery',
-      summary:
-        'Responsive event photography gallery built for smooth browsing and minimal layout shift.',
-      architecture:
-        'Intrinsic aspect-ratio grid with progressive image loading and keyboard-friendly inspection.',
-      highlights: [
-        'Live at transfinitte-gallery.vercel.app',
-        'Zero layout shift across desktop and mobile viewports',
-      ],
-      stack: ['JavaScript', 'CSS Grid', 'Vercel'],
-    },
-    {
-      id: 'universal-ticket-booking',
-      title: 'Universal Ticket Booking System',
-      year: '2026',
-      language: 'JavaScript',
-      liveUrl: null,
-      repoUrl: 'https://github.com/Abhishek07-NITT/Universal-Ticket-Booking-System',
-      summary:
-        'Reservation and seat booking backend/frontend unifying schedules, seat holds, and ticket confirmation.',
-      architecture:
-        'Structured booking workflow designed around clear seat availability transitions and validation checks.',
-      highlights: [
-        'Extensible event and venue schema',
-        'Clean checkout state transitions',
-      ],
-      stack: ['JavaScript', 'Node.js', 'REST'],
-    },
-    {
-      id: 'onsite3',
-      title: 'Onsite3 & WebOps',
-      year: '2026',
-      language: 'TypeScript',
-      liveUrl: null,
-      repoUrl: 'https://github.com/Abhishek07-NITT/Onsite3',
-      summary:
-        'TypeScript and NITTFEST WebOps builds developed for NIT Trichy Technical Council & WebOps tasks.',
-      architecture:
-        'Typed state models paired with minimal reusable UI components.',
-      highlights: [
-        'Strict TypeScript component contracts',
-        'Companion repositories across NITTFEST & Technical Council tasks',
-      ],
-      stack: ['TypeScript', 'React', 'WebOps'],
+      stack: ['Python', 'Terminal CLI', 'Linux', 'Docker', 'Deployment', 'Delta Task 3'],
     },
   ],
 };

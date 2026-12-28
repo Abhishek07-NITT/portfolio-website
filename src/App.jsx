@@ -65,18 +65,21 @@ function parseRoute() {
 }
 
 export default function App() {
+  const currentYear = Math.max(2026, new Date().getFullYear());
+  const availableYears = Array.from(
+    { length: currentYear - 2026 + 1 },
+    (_, i) => currentYear - i
+  );
+
   const [route, setRoute] = useState(parseRoute);
   const [activeSection, setActiveSection] = useState('top');
   const [introDone, setIntroDone] = useState(() => parseRoute().view !== 'portfolio');
   const [toast, setToast] = useState('');
   const [content, setContent] = useState(getInitialFallbackContent);
 
-  const [ghData, setGhData] = useState(GITHUB_SNAPSHOT);
-  const [profileStats, setProfileStats] = useState({
-    publicRepos: 10,
-    followers: 5,
-    following: 28,
-  });
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [ghCache, setGhCache] = useState(() => ({ 2026: GITHUB_SNAPSHOT }));
+  const [ghLoading, setGhLoading] = useState(false);
 
   const lenisRef = useRef(null);
   const progressRef = useRef(null);
@@ -100,36 +103,26 @@ export default function App() {
       });
   }, []);
 
-  // Auto-sync live GitHub contributions & repo count for configured handle
+  // Live sync GitHub contributions for configured handle & selected year
   const githubHandle = content.home?.githubHandle || PROFILE.handle;
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      fetch(`https://github-contributions-api.jogruber.de/v4/${githubHandle}?y=last`),
-      fetch(`https://api.github.com/users/${githubHandle}`),
-    ])
-      .then(async ([contribRes, userRes]) => {
-        if (cancelled) return;
-        if (contribRes.ok) {
-          const json = await contribRes.json();
-          if (json?.contributions?.length) setGhData(json);
-        }
-        if (userRes.ok) {
-          const u = await userRes.json();
-          if (typeof u?.public_repos === 'number') {
-            setProfileStats({
-              publicRepos: u.public_repos,
-              followers: u.followers ?? 5,
-              following: u.following ?? 28,
-            });
-          }
+    setGhLoading(true);
+    fetch(`https://github-contributions-api.jogruber.de/v4/${githubHandle}?y=${selectedYear}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!cancelled && json?.contributions?.length) {
+          setGhCache((prev) => ({ ...prev, [selectedYear]: json }));
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setGhLoading(false);
+      });
     return () => {
       cancelled = true;
     };
-  }, [githubHandle]);
+  }, [githubHandle, selectedYear]);
 
   useEffect(() => {
     if (route.view === 'admin') {
@@ -333,9 +326,12 @@ export default function App() {
             {sections.work !== false && <ProjectsSection projects={content.projects} />}
             {sections.github !== false && (
               <GitHubSection
-                data={ghData}
+                data={ghCache[selectedYear] || GITHUB_SNAPSHOT}
                 handle={githubHandle}
-                profileStats={profileStats}
+                years={availableYears}
+                selectedYear={selectedYear}
+                onSelectYear={setSelectedYear}
+                loading={ghLoading && !ghCache[selectedYear]}
               />
             )}
             {sections.writing !== false && (
@@ -371,7 +367,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="container footer-inner">
           <span>
-            © {new Date().getFullYear()} {PROFILE.name}
+            © {Math.max(2027, new Date().getFullYear())} {PROFILE.name}
           </span>
           <div style={{ display: 'flex', gap: '1.25rem' }}>
             <a
