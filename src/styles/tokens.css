@@ -6,12 +6,12 @@
   --surface: #0c0c0e;
   --surface-hover: #141418;
 
-  --ink: #ededed;
-  --ink-secondary: #98989f;
-  --ink-muted: #65656d;
+  --ink: #ffffff;
+  --ink-secondary: #d4d4dc;
+  --ink-muted: #a6a6b2;
 
-  --hairline: rgba(255, 255, 255, 0.085);
-  --hairline-strong: rgba(255, 255, 255, 0.17);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.24);
   --danger: #e56b6f;
 
   /* Monochrome GitHub contribution scale */

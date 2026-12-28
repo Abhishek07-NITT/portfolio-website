@@ -86,12 +86,12 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 3.5px;
+  height: 2.5px;
   z-index: 200;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0%, #ffffff 100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.88) 0%, #ffffff 100%);
   box-shadow:
-    0 0 10px rgba(255, 255, 255, 0.8),
-    0 0 22px rgba(255, 255, 255, 0.45);
+    0 0 8px rgba(255, 255, 255, 0.82),
+    0 0 18px rgba(255, 255, 255, 0.42);
   transform-origin: 0 50%;
   transform: scaleX(0);
   pointer-events: none;
@@ -240,7 +240,7 @@ body {
   align-items: center;
   padding: 0.35rem 0;
   min-block-size: 36px;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.8);
   text-decoration: none;
   font-size: 0.72rem;
   font-weight: 500;
@@ -416,7 +416,7 @@ body {
   margin: 0;
   font-size: clamp(0.95rem, 1.65vw, 1.25rem);
   font-weight: 500;
-  color: #e6e6ea;
+  color: #ffffff;
   letter-spacing: -0.015em;
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
 }
@@ -425,7 +425,7 @@ body {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .landing-bottom-bar {
@@ -457,9 +457,9 @@ body {
   gap: 0.4rem;
   padding: 0.4rem 0.65rem;
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius-sm);
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.8);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   cursor: pointer;
@@ -849,55 +849,70 @@ body {
 }
 
 .gh-scroll-wrap {
-  overflow-x: auto;
-  padding-block: 0.25rem 0.5rem;
+  width: 100%;
+  overflow: visible;
+  padding-block: 0.2rem 0.35rem;
 }
 
 .gh-months {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 12px;
-  gap: 4px;
+  grid-template-columns: repeat(var(--gh-weeks-count, 53), minmax(0, 1fr));
+  gap: 3px;
   padding-inline-start: 30px;
   margin-block-end: 0.4rem;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   color: var(--ink-muted);
-  min-width: max-content;
+  width: 100%;
+}
+
+.gh-months span {
+  overflow: visible;
+  white-space: nowrap;
 }
 
 .gh-grid-layout {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 6px;
-  min-width: max-content;
+  width: 100%;
 }
 
 .gh-weekdays {
   display: grid;
-  grid-template-rows: repeat(7, 12px);
-  gap: 4px;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: 3px;
   width: 24px;
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   color: var(--ink-muted);
-  line-height: 12px;
+  align-items: center;
 }
 
 .gh-weeks {
-  display: flex;
-  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--gh-weeks-count, 53), minmax(0, 1fr));
+  gap: 3px;
 }
 
 .gh-week {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gh-cell,
+.gh-cell-empty {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
 }
 
 .gh-cell {
-  width: 12px;
-  height: 12px;
   border-radius: 2px;
   border: none;
   background: var(--gh-0);

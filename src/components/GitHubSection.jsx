@@ -113,7 +113,10 @@ export default function GitHubSection({
 
         <div className="gh-layout-with-years">
           <div className="gh-board">
-            <div className="gh-scroll-wrap">
+            <div
+              className="gh-scroll-wrap"
+              style={{ '--gh-weeks-count': computed.weeks.length || 53 }}
+            >
               <div className="gh-months" aria-hidden="true">
                 {computed.monthLabels.map((lbl, i) => (
                   <span key={i}>{lbl}</span>
@@ -152,7 +155,7 @@ export default function GitHubSection({
                             onBlur={() => setHovered(null)}
                           />
                         ) : (
-                          <span key={`empty-${wIdx}-${dIdx}`} style={{ width: 12, height: 12 }} aria-hidden="true" />
+                          <span key={`empty-${wIdx}-${dIdx}`} className="gh-cell-empty" aria-hidden="true" />
                         )
                       )}
                     </div>
