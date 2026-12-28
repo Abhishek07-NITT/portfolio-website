@@ -207,10 +207,14 @@ export default function LandingHero({
     let resizeRaf = 0;
 
     const computeLayout = () => {
-      portraitH = Math.min(H * 0.86, W * 1.08);
+      const isMobile = W < 640;
+      portraitH = isMobile
+        ? Math.min(H * 0.72, (W * 1.02) / aspect)
+        : Math.min(H * 0.86, W * 1.08);
       portraitW = portraitH * aspect;
-      ox = (W - portraitW) * 0.5;
-      oy = H * 0.07;
+      // Compensate for photo's true horizontal subject midpoint (0.459) so face & shoulders sit dead-center
+      ox = W * 0.5 - portraitW * 0.459;
+      oy = isMobile ? H * 0.115 : H * 0.07;
     };
 
     const syncSize = () => {
