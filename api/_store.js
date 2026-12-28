@@ -1,10 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { get as blobGet, put as blobPut } from '@vercel/blob';
 import { PROFILE } from '../src/data/profile.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
 
 const CONTENT_KEY = 'portfolio:content:v1';
 const MESSAGES_KEY = 'portfolio:messages:v1';
+const BLOB_CONTENT_PATH = 'portfolio/content.json';
+const BLOB_MESSAGES_PATH = 'portfolio/messages.json';
 const LOCAL_STORE_PATH = path.resolve(process.cwd(), '.local-store.json');
 
 export function getDefaultContent() {
@@ -59,8 +62,14 @@ function getRedisConfig() {
   return null;
 }
 
+function hasBlobStorage() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
 export function getStorageMode() {
-  return getRedisConfig() ? 'redis' : process.env.VERCEL ? 'memory-ephemeral' : 'local-file';
+  if (getRedisConfig()) return 'redis';
+  if (hasBlobStorage()) return 'vercel-blob';
+  return process.env.VERCEL ? 'memory-ephemeral' : 'local-file';
 }
 
 async function redisCommand(commandParts) {
@@ -74,14 +83,36 @@ async function redisCommand(commandParts) {
     },
     body: JSON.stringify(commandParts),
   });
-  if (!res.ok) {
-    throw new Error(`Redis REST error: ${res.status}`);
-  }
+  if (!res.ok) throw new Error(`Redis REST error: ${res.status}`);
   const data = await res.json();
   return data.result;
 }
 
-// In-memory fallback ONLY if deployed on Vercel without Upstash env vars configured yet
+async function readBlobJson(pathname) {
+  try {
+    const res = await blobGet(pathname, { access: 'private', useCache: false });
+    if (!res || res.statusCode !== 200 || !res.stream) return null;
+    const text = await new Response(res.stream).text();
+    return text ? JSON.parse(text) : null;
+  } catch (err) {
+    // 404 / not found on first write is expected
+    if (err?.statusCode === 404 || String(err?.message || '').includes('404') || String(err?.name || '').includes('NotFound')) {
+      return null;
+    }
+    console.error(`Blob GET ${pathname} failed:`, err);
+    return null;
+  }
+}
+
+async function writeBlobJson(pathname, data) {
+  await blobPut(pathname, JSON.stringify(data), {
+    access: 'private',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json',
+  });
+}
+
 const memFallback = { content: null, messages: [] };
 
 async function readLocalStore() {
@@ -98,18 +129,19 @@ async function writeLocalStore(obj) {
 }
 
 export async function getContent() {
-  const redis = getRedisConfig();
-  if (redis) {
+  if (getRedisConfig()) {
     try {
       const raw = await redisCommand(['GET', CONTENT_KEY]);
-      if (raw) {
-        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        return mergeWithDefaults(parsed);
-      }
+      if (raw) return mergeWithDefaults(typeof raw === 'string' ? JSON.parse(raw) : raw);
     } catch (err) {
       console.error('Redis GET content failed:', err);
     }
     return getDefaultContent();
+  }
+
+  if (hasBlobStorage()) {
+    const data = await readBlobJson(BLOB_CONTENT_PATH);
+    return mergeWithDefaults(data || getDefaultContent());
   }
 
   if (process.env.VERCEL) {
@@ -117,22 +149,24 @@ export async function getContent() {
   }
 
   const local = await readLocalStore();
-  if (local.content) return mergeWithDefaults(local.content);
-  return getDefaultContent();
+  return mergeWithDefaults(local.content || getDefaultContent());
 }
 
 export async function saveContent(nextContent) {
   const clean = mergeWithDefaults(nextContent);
-  // Always keep blogs sorted latest-first
   clean.blogs = [...clean.blogs].sort((a, b) => {
     const cmp = String(b.date || '').localeCompare(String(a.date || ''));
     if (cmp !== 0) return cmp;
     return (b.createdAt || 0) - (a.createdAt || 0);
   });
 
-  const redis = getRedisConfig();
-  if (redis) {
+  if (getRedisConfig()) {
     await redisCommand(['SET', CONTENT_KEY, JSON.stringify(clean)]);
+    return clean;
+  }
+
+  if (hasBlobStorage()) {
+    await writeBlobJson(BLOB_CONTENT_PATH, clean);
     return clean;
   }
 
@@ -148,8 +182,7 @@ export async function saveContent(nextContent) {
 }
 
 export async function getMessages() {
-  const redis = getRedisConfig();
-  if (redis) {
+  if (getRedisConfig()) {
     try {
       const raw = await redisCommand(['GET', MESSAGES_KEY]);
       if (raw) return typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -157,6 +190,11 @@ export async function getMessages() {
       console.error('Redis GET messages failed:', err);
     }
     return [];
+  }
+
+  if (hasBlobStorage()) {
+    const data = await readBlobJson(BLOB_MESSAGES_PATH);
+    return Array.isArray(data) ? data : [];
   }
 
   if (process.env.VERCEL) {
@@ -169,9 +207,14 @@ export async function getMessages() {
 
 export async function saveMessages(messages) {
   const sorted = [...messages].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  const redis = getRedisConfig();
-  if (redis) {
+
+  if (getRedisConfig()) {
     await redisCommand(['SET', MESSAGES_KEY, JSON.stringify(sorted)]);
+    return sorted;
+  }
+
+  if (hasBlobStorage()) {
+    await writeBlobJson(BLOB_MESSAGES_PATH, sorted);
     return sorted;
   }
 

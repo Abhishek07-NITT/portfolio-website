@@ -561,8 +561,18 @@ export default function AdminPage({ content, onContentSaved, onBackToPortfolio, 
             /abhishek — Control Panel
           </h1>
           <p className="work-meta" style={{ margin: 0 }}>
-            Storage: {authState.storageMode === 'redis' ? 'Upstash Redis (Vercel Free Tier)' : authState.storageMode === 'local-file' ? 'Local .local-store.json' : 'Ephemeral memory (connect Upstash Redis in Vercel for persistence)'} · Email forwarding:{' '}
-            {authState.emailConfigured ? 'Active' : 'Inbox-only (add WEB3FORMS_ACCESS_KEY or RESEND_API_KEY in Vercel)'}
+            Storage:{' '}
+            {authState.storageMode === 'vercel-blob'
+              ? 'Vercel Private Blob (Free Tier)'
+              : authState.storageMode === 'redis'
+                ? 'Upstash Redis (Free Tier)'
+                : authState.storageMode === 'local-file'
+                  ? 'Local .local-store.json'
+                  : 'Ephemeral memory'}{' '}
+            · Email forwarding:{' '}
+            {authState.emailConfigured
+              ? 'Active'
+              : 'Inbox-only (add WEB3FORMS_ACCESS_KEY or RESEND_API_KEY in Vercel)'}
           </p>
         </div>
 
