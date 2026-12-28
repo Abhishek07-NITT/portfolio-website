@@ -194,7 +194,7 @@ export default function App() {
 
   useEffect(() => {
     if (route.view !== 'portfolio') return;
-    const ids = ['top', 'work', 'github', 'contact'];
+    const ids = ['top', 'work', 'github', 'writing', 'contact'];
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
     const io = new IntersectionObserver(
       (entries) => {
@@ -262,7 +262,6 @@ export default function App() {
         activeSection={activeSection}
         visible={route.view !== 'portfolio' || introDone}
         onNavigateSection={handleNavigateSection}
-        onOpenBlog={handleOpenBlog}
       />
 
       <main>

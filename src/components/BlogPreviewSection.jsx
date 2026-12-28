@@ -16,7 +16,7 @@ export default function BlogPreviewSection({ posts = [], maxCount = 4, onOpenBlo
         <div className="section-header">
           <h2 className="section-title">Latest Blogs</h2>
           <button type="button" className="text-link" style={{ fontSize: '0.86rem' }} onClick={onOpenBlog}>
-            All posts
+            View all
             <ArrowRight size={14} aria-hidden="true" />
           </button>
         </div>
