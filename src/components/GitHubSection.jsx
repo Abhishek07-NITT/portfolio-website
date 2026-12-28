@@ -180,9 +180,11 @@ export default function GitHubSection({
 
             <div className="gh-footer">
               <div aria-live="polite" style={{ color: hovered ? 'var(--ink)' : 'var(--ink-muted)' }}>
-                {hovered
-                  ? `${hovered.count} ${hovered.count === 1 ? 'contribution' : 'contributions'} on ${formatFullDate(hovered.date)}`
-                  : 'Hover any square to inspect daily activity'}
+                {hovered ? (
+                  `${hovered.count} ${hovered.count === 1 ? 'contribution' : 'contributions'} on ${formatFullDate(hovered.date)}`
+                ) : (
+                  <span className="gh-hover-hint">Hover any square to inspect daily activity</span>
+                )}
               </div>
 
               <div className="gh-legend" aria-label="Contribution intensity from less to more">

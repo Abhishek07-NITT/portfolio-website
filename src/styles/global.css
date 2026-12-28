@@ -959,6 +959,16 @@ body {
     width: 13px;
     height: 13px;
   }
+
+  .gh-hover-hint {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .gh-hover-hint {
+    display: none;
+  }
 }
 
 .gh-cell {
