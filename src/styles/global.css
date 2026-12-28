@@ -16,25 +16,6 @@ html {
   scroll-padding-top: 5rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.lenis-smooth) {
-    scroll-behavior: smooth;
-  }
-}
-
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
 body {
   margin: 0;
   min-height: 100dvh;
@@ -80,7 +61,7 @@ body {
   border-radius: var(--radius-sm);
 }
 
-/* Luminous White Scroll Progress Bar */
+/* Luminous White Scroll Progress Bar (GPU compositor-only) */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -89,12 +70,12 @@ body {
   height: 2.5px;
   z-index: 200;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.88) 0%, #ffffff 100%);
-  box-shadow:
-    0 0 8px rgba(255, 255, 255, 0.82),
-    0 0 18px rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.72);
   transform-origin: 0 50%;
-  transform: scaleX(0);
+  transform: scaleX(0) translateZ(0);
+  will-change: transform;
   pointer-events: none;
+  contain: strict;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -114,34 +95,38 @@ body {
   }
 }
 
-/* Subtle Scroll Reveals */
+/* Subtle Scroll Reveals (no conflicting transition + scroll-timeline!) */
 .reveal-block {
   opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+  transform: none;
+}
+
+.js-reveal-pending .reveal-block {
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
 }
 
 .js-reveal-pending .reveal-block:not(.is-visible) {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(14px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes subtle-reveal {
       from {
-        opacity: 0.25;
-        transform: translateY(18px);
+        opacity: 0.4;
+        transform: translate3d(0, 16px, 0);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
       }
     }
     .reveal-block {
       animation: subtle-reveal auto linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 24%;
+      animation-range: entry 0% entry 22%;
+      will-change: opacity, transform;
     }
   }
 }
@@ -186,15 +171,15 @@ body {
 /* ========================
    MINIMALIST FIXED HEADER (matches reference landing)
    ======================== */
+/* Clean Fixed Header (compositor-friendly, zero backdrop-filter blur jank over canvas) */
 .site-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 120;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.86) 80%, rgba(0, 0, 0, 0) 100%);
+  transform: translateZ(0);
   transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
 }
 
@@ -276,7 +261,7 @@ body {
 .landing-hero {
   position: relative;
   width: 100%;
-  height: 100dvh;
+  height: 100svh;
   min-height: 620px;
   max-height: 1080px;
   background: #000000;
@@ -284,6 +269,7 @@ body {
   display: grid;
   place-items: center;
   isolation: isolate;
+  contain: layout paint style;
 }
 
 .landing-canvas {
@@ -293,6 +279,7 @@ body {
   height: 100%;
   display: block;
   z-index: 1;
+  transform: translateZ(0);
 }
 
 .landing-spotlight {

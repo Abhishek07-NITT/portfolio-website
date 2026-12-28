@@ -221,6 +221,8 @@ export default function LandingHero({
       const nextW = Math.floor(hero.clientWidth);
       const nextH = Math.floor(hero.clientHeight);
       if (nextW < 10 || nextH < 10) return;
+      // Ignore small vertical-only mobile address-bar resizes to prevent canvas reallocation jank during scroll
+      if (initialized && nextW === W && Math.abs(nextH - H) < 120) return;
       if (nextW === W && nextH === H) return;
       W = nextW;
       H = nextH;

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
 import Navbar from './components/Navbar';
 import LandingHero from './components/LandingHero';
 import ProjectsSection from './components/ProjectsSection';
@@ -81,7 +80,6 @@ export default function App() {
   const [ghCache, setGhCache] = useState(() => ({ 2026: GITHUB_SNAPSHOT }));
   const [ghLoading, setGhLoading] = useState(false);
 
-  const lenisRef = useRef(null);
   const progressRef = useRef(null);
   const toastTimerRef = useRef(null);
 
@@ -149,43 +147,7 @@ export default function App() {
     };
   }, []);
 
-  // Lenis inertial smooth scrolling
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    let rafId = 0;
-
-    const startLenis = () => {
-      if (!mq.matches || lenisRef.current) return;
-      const lenis = new Lenis({
-        duration: 1.05,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-        touchMultiplier: 1.3,
-      });
-      lenisRef.current = lenis;
-      const raf = (time) => {
-        lenis.raf(time);
-        rafId = requestAnimationFrame(raf);
-      };
-      rafId = requestAnimationFrame(raf);
-    };
-
-    const stopLenis = () => {
-      cancelAnimationFrame(rafId);
-      if (lenisRef.current) {
-        lenisRef.current.destroy();
-        lenisRef.current = null;
-      }
-    };
-
-    startLenis();
-    const onPrefChange = () => (mq.matches ? startLenis() : stopLenis());
-    mq.addEventListener('change', onPrefChange);
-    return () => {
-      mq.removeEventListener('change', onPrefChange);
-      stopLenis();
-    };
-  }, []);
+  // Native GPU compositor scrolling (zero JS wheel-hijacking lag or trackpad jerking)
 
   // Scroll progress bar fallback
   useEffect(() => {
@@ -252,29 +214,17 @@ export default function App() {
     if (window.location.pathname + window.location.hash !== nextUrl) {
       window.history.pushState(null, '', nextUrl);
     }
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   const scrollToTopImmediate = useCallback(() => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   const scrollToElement = useCallback((id) => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -68 });
-    } else {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   const handleNavigateSection = useCallback(
