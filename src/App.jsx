@@ -259,6 +259,14 @@ export default function App() {
     }
   }, []);
 
+  const scrollToTopImmediate = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, []);
+
   const scrollToElement = useCallback((id) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -322,6 +330,7 @@ export default function App() {
               heroRole={content.home?.heroRole || 'Backend, AI & DevOps'}
               onIntroComplete={setIntroDone}
               onNavigateSection={handleNavigateSection}
+              onScrollToTop={scrollToTopImmediate}
             />
             {sections.work !== false && <ProjectsSection projects={content.projects} />}
             {sections.github !== false && (

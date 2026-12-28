@@ -69,6 +69,7 @@ export default function LandingHero({
   heroRole = 'Backend, AI & DevOps',
   onIntroComplete,
   onNavigateSection,
+  onScrollToTop,
 }) {
   const finalWord = (heroName || 'ABHISHEK').trim().toUpperCase();
   const heroRef = useRef(null);
@@ -358,6 +359,7 @@ export default function LandingHero({
   };
 
   const handleReplay = () => {
+    onScrollToTop?.();
     setReplayCount((c) => c + 1);
   };
 
